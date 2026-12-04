@@ -61,3 +61,26 @@ if (host && webglOK()) {
   info.querySelector(".rack3d-close").addEventListener("click", () => api.select(null));
   host.classList.add("ready");
 }
+
+// ---------- Visite guidée : la baie suit le défilement des étapes ----------
+const tour = document.querySelector(".tour");
+if (tour && webglOK()) {
+  const t = TXT[document.documentElement.lang.startsWith("en") ? "en" : "fr"];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const api = mountRack(tour.querySelector(".tour-stage"), t.units, { reduced, tour: true });
+  const steps = [...tour.querySelectorAll(".tour-step")];
+  let current = null;
+  const activate = (step) => {
+    if (step === current) return; current = step;
+    steps.forEach((s) => s.classList.toggle("active", s === step));
+    const ids = step.dataset.focus ? step.dataset.focus.split(",").map(Number) : [];
+    api.setExploded(step.dataset.explode === "1");
+    api.focus(ids, step.dataset.view);
+  };
+  // Sur téléphone la baie occupe le haut de l'écran : l'étape s'active quand son texte apparaît sous la baie
+  const band = matchMedia("(max-width: 899px)").matches ? "-56% 0px -38% 0px" : "-45% 0px -45% 0px";
+  const io = new IntersectionObserver((entries) => { entries.forEach((e) => { if (e.isIntersecting) activate(e.target); }); }, { rootMargin: band });
+  steps.forEach((s) => io.observe(s));
+  activate(steps[0]);
+  tour.classList.add("ready");
+}

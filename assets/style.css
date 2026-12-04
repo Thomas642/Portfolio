@@ -909,3 +909,42 @@ details.more.past { margin-top: 8px; }
 .rack3d-close { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; background: none; color: var(--ink-2); font-size: 1.2rem; cursor: pointer; border-radius: 6px; }
 .rack3d-close:hover { background: var(--surface-2); color: var(--ink); }
 @media (max-width: 899px) { .rack3d.ready .rack3d-stage { height: 300px; } }
+
+/* ---------- Visite guidée de la baie ---------- */
+.tour-page { padding-bottom: 0; }
+.tour { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tour-stage-wrap { position: sticky; top: 97px; z-index: 0; height: 42vh; margin-inline: -16px; }
+.tour-stage { position: absolute; inset: 0; }
+.tour-steps { position: relative; z-index: 1; }
+.tour-step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 24px 0; }
+.tour-step > * { max-width: 34rem; }
+.tour-step h2 { font-family: var(--display); font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.02; text-transform: uppercase; margin: 0 0 6px; }
+.tour-step p { margin: 0 0 8px; color: var(--ink-2); }
+.tour-kicker { font: 500 0.8rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent) !important; }
+.tour-intro h1 { font-family: var(--display); font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 0.95; text-transform: uppercase; margin: 0 0 12px; }
+.tour-scroll { font: 500 0.75rem var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
+.tour-step .case-link { align-self: flex-start; }
+.tour-outro .cta { margin-top: 8px; }
+/* Téléphone : texte sur fond opaque, sous la baie fixée en haut */
+@media (max-width: 899px) {
+  .tour-stage-wrap { z-index: 2; background: var(--ground); box-shadow: 0 8px 12px -10px rgba(0, 0, 0, .25); }
+  .tour-step { min-height: 62vh; justify-content: flex-start; padding-top: 28px; }
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  .tour .tour-stage-wrap { top: 97px; height: calc(100vh - 97px); }
+}
+/* Écran large : baie fixe à gauche, étapes à droite */
+@media (min-width: 900px) {
+  .tour { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; }
+  .tour-stage-wrap { top: var(--head-h); height: calc(100vh - var(--head-h)); margin-inline: 0; grid-row: 1; grid-column: 1; }
+  .tour-steps { grid-row: 1; grid-column: 2; }
+  .tour-step { min-height: 92vh; padding-left: 20px; border-left: 3px solid transparent; transition: border-color .4s; }
+  .tour.ready .tour-step.active { border-left-color: var(--accent); }
+}
+.tour:not(.ready) .tour-stage-wrap { display: none; }
+.rack3d-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rack3d-tour { font: 600 0.82rem var(--sans); color: var(--accent); text-decoration: none; padding: 6px 4px; }
+.rack3d-tour:hover { text-decoration: underline; }
+@media (min-width: 900px) {
+  .tour-stage-wrap { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 6%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 6%, #000 90%, transparent); mask-composite: intersect; }
+}
