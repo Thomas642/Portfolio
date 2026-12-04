@@ -186,3 +186,52 @@ document.querySelectorAll(".mail-menu").forEach((menu) => {
     if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
   });
 });
+
+// ---------- Effets 3D : baie qui suit le pointeur, inclinaison des cartes ----------
+const motionOK = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+if (motionOK && finePointer) {
+  const hero = document.querySelector(".hero");
+  const scene = document.querySelector(".rack-scene");
+  if (hero && scene) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      scene.style.setProperty("--ry", `${-28 + x * 30}deg`);
+      scene.style.setProperty("--rx", `${-6 - y * 10}deg`);
+    });
+    hero.addEventListener("pointerleave", () => {
+      scene.style.removeProperty("--ry");
+      scene.style.removeProperty("--rx");
+    });
+  }
+  const tiltTargets = [
+    ...document.querySelectorAll(".hero-visual .asset-tag, .case-hero .asset-tag"),
+    ...document.querySelectorAll("main .project"),
+  ];
+  tiltTargets.forEach((el) => {
+    const big = el.offsetWidth > 700;
+    const max = el.classList.contains("asset-tag") ? 7 : big ? 1.5 : 3;
+    el.classList.add("tilt");
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.classList.add("tilting");
+      el.style.setProperty("--ty", `${x * max * 2}deg`);
+      el.style.setProperty("--tx", `${-y * max * 2}deg`);
+    });
+    el.addEventListener("pointerleave", () => {
+      el.classList.remove("tilting");
+      el.style.removeProperty("--ty");
+      el.style.removeProperty("--tx");
+    });
+  });
+}
+
+// Animations de la baie suspendues quand le haut de page n'est plus visible
+const rackScene = document.querySelector(".rack-scene");
+if (rackScene && "IntersectionObserver" in window) {
+  new IntersectionObserver(([e]) => rackScene.classList.toggle("paused", !e.isIntersecting)).observe(rackScene);
+}
