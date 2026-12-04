@@ -26,7 +26,7 @@
 <meta name="theme-color" content="#0f1618" media="(prefers-color-scheme: dark)">
 <!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../assets/style.css?v=20261125d">
+<link rel="stylesheet" href="../assets/style.css?v=20261204a">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 </head>
@@ -105,9 +105,10 @@
       <button type="button" class="filter" data-filter="perso" aria-pressed="false">Personal</button>
       <button type="button" class="filter" data-filter="ecole" aria-pressed="false">School</button>
       <p id="filter-count" class="filter-count" aria-live="polite">7 projects</p>
+      <button type="button" id="filter-reset" class="filter-reset" hidden>Show all</button>
     </div>
 
-    <article class="project featured" data-kind="pro">
+    <article class="project featured" data-kind="pro" data-id="leon">
       <div class="project-main">
         <p class="kind pro">Work · Bachelor thesis</p>
         <h3>Network switching overhaul at an industrial site</h3>
@@ -117,22 +118,11 @@
           no VLANs, so monitoring was incomplete and disconnections were hard to diagnose. I led the hands-on
           replacement of the nine distribution switches with Aruba Instant On 1930 units, matching the fleet at another company site.
         </p>
-        <ul class="points">
-          <li>Survey of the existing network: port inventory, devices placed on the Zabbix map</li>
-          <li>Pre-configuration in the Instant On portal: naming convention, VLANs, management IPs</li>
-          <li>Required flows opened on the Stormshield firewall before going on site</li>
-          <li>Physical cut-over while production was stopped, with fixes the following Monday</li>
-          <li>New switches added to Zabbix and Instant On monitoring</li>
-        </ul>
-        <p class="lesson">
-          <span>Lesson learned</span>
-          Port naming differs between Cisco (<code>Fa0/1</code>) and Aruba (<code>GE1/0/1</code>):
-          that caused a few VLAN assignment mistakes when moving cables over.
-        </p>
         <ul class="stack"><li>Aruba Instant On 1930</li><li>802.1Q</li><li>SNMP</li><li>Zabbix</li><li>Stormshield</li><li>GestSup</li></ul>
         <a class="case-link" href="../en/projects/leon.html">Read the case study <span aria-hidden="true">→</span></a>
       </div>
 
+      <details class="more runlog-more" open><summary>Details</summary>
       <ol class="runlog" aria-label="Project timeline">
         <li><time>10/10/2025</time><span>Project handed over, survey starts</span></li>
         <li><time>12/12/2025</time><span>Switches added to Instant On, VLANs created</span></li>
@@ -141,52 +131,59 @@
         <li><time>03/04/2026</time><span>Closed: fleet 100% managed and monitored</span></li>
         <li class="next"><time>Next phase</time><span>Ring redundancy, planned</span></li>
       </ol>
+      </details>
     </article>
 
     <div class="project-grid">
-      <article class="project" data-kind="pro">
+      <article class="project" data-kind="pro" data-id="guacamole">
         <p class="kind pro">Work · anonymised</p>
         <h3>Apache Guacamole remote-access gateway</h3>
         <a class="thumb schema" href="../en/projects/guacamole.html" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 420 130" aria-hidden="true" focusable="false"><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M100 65 H150"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M280 65 H295 V32 H310 M295 65 V98 H310"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" stroke-dasharray="5 4" d="M215 90 V108"/><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="10" y="42" width="90" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="55.0" y="62.0" text-anchor="middle">User</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="55.0" y="78.0" text-anchor="middle">browser</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="150" y="40" width="130" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="215.0" y="62.0" text-anchor="middle">Guacamole</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="215.0" y="78.0" text-anchor="middle">Docker · TOTP</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="310" y="10" width="100" height="44" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="360.0" y="37.0" text-anchor="middle">Production</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="310" y="76" width="100" height="44" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="360.0" y="103.0" text-anchor="middle">RDS servers</text></g><text class="dg-small" fill="#4b5b5a" font-size="11" x="215" y="124" text-anchor="middle">LDAPS → Active Directory</text></svg></a>
         <p>Replaced AnyDesk with a containerised Guacamole gateway (guacd, MariaDB, Guacamole) running on Docker Compose, to reach production workstations and systems such as drying kilns.</p>
-        <ul class="points">
+        <details class="more" open><summary>Details</summary>
+          <ul class="points">
           <li>LDAP / Active Directory authentication</li>
           <li>TOTP multi-factor authentication</li>
           <li>RDP access for vendors to the company's RDS servers, to update their software or troubleshoot</li>
           <li>Weekly automated backup via cron</li>
         </ul>
+        </details>
         <ul class="stack"><li>Docker Compose</li><li>Guacamole</li><li>MariaDB</li><li>LDAP</li></ul>
         <a class="case-link" href="../en/projects/guacamole.html">Read the case study <span aria-hidden="true">→</span></a>
       </article>
 
-      <article class="project" data-kind="pro">
+      <article class="project" data-kind="pro" data-id="wyse">
         <p class="kind pro">Work · anonymised</p>
         <h3>Linux thin clients on Dell Wyse</h3>
         <div class="thumb schema" aria-hidden="true"><svg viewBox="0 0 420 130" aria-hidden="true" focusable="false"><path class="dg-trunk" fill="none" stroke="#0b6e8a" stroke-width="3" stroke-linecap="round" d="M170 65 H250"/><text class="dg-small" fill="#4b5b5a" font-size="11" x="210" y="55" text-anchor="middle">RDP</text><text class="dg-small" fill="#4b5b5a" font-size="11" x="210" y="84" text-anchor="middle">Remmina</text><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="5" y="35" width="165" height="60" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="87.5" y="62.0" text-anchor="middle">Dell Wyse</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="87.5" y="78.0" text-anchor="middle">Linux Lite</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="250" y="35" width="165" height="60" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="332.5" y="62.0" text-anchor="middle">RDS server</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="332.5" y="78.0" text-anchor="middle">user session</text></g></svg></div>
         <p>Rolled out Linux Lite on Dell Wyse 3070 / 5070 with RDS access through Remmina and LightDM autologin.</p>
-        <ul class="points">
+        <details class="more" open><summary>Details</summary>
+          <ul class="points">
           <li>Wrote versioned installation procedures</li>
           <li>Diagnosed a HID keyboard incompatibility with a barcode scanner in an RDP session</li>
         </ul>
+        </details>
         <ul class="stack"><li>Linux Lite</li><li>Remmina</li><li>RDS</li><li>LightDM</li></ul>
         <p class="case-note">Summary only, no detailed case study</p>
       </article>
 
-      <article class="project" data-kind="pro">
+      <article class="project" data-kind="pro" data-id="deploiement">
         <p class="kind pro">Work · Smart Rx · GMSI final project</p>
         <h3>Automated workstation deployment server</h3>
         <a class="thumb schema" href="../en/projects/deployment.html" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 420 130" aria-hidden="true" focusable="false"><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M90 65 H120"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M290 65 H310"/><text class="dg-small" fill="#4b5b5a" font-size="11" x="105" y="55" text-anchor="middle">PXE</text><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="5" y="42" width="85" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="47.5" y="70.0" text-anchor="middle">Workstation</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="120" y="35" width="170" height="60" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="205.0" y="62.0" text-anchor="middle">WDS + MDT</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="205.0" y="78.0" text-anchor="middle">Windows Server 2022</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="310" y="35" width="105" height="60" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="362.5" y="62.0" text-anchor="middle">Ready</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="362.5" y="78.0" text-anchor="middle">15 min · ×7</text></g></svg></a>
         <p>A Windows Server 2022 server on reclaimed hardware: a workstation plugged into the bench boots over PXE and receives its master through WDS and MDT.</p>
-        <ul class="points">
+        <details class="more" open><summary>Details</summary>
+          <ul class="points">
           <li>DHCP with PXE options, routing and NAT between two network cards</li>
           <li>Masters captured with Windows PE and DISM, MDT task sequences</li>
           <li>3 to 4 minutes of technician time per workstation instead of 30, 7 in parallel</li>
         </ul>
+        </details>
         <ul class="stack"><li>WDS</li><li>MDT</li><li>Windows PE</li><li>DHCP</li><li>NAT</li></ul>
         <a class="case-link" href="../en/projects/deployment.html">Read the case study <span aria-hidden="true">→</span></a>
       </article>
 
-      <article class="project" data-kind="ecole">
+      <article class="project" data-kind="ecole" data-id="kernelac">
         <p class="kind school">School · CESI · individual project</p>
         <h3>IT overhaul for a multi-site town hall</h3>
         <a class="thumb schema" href="../en/projects/kernelac.html" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 420 130" aria-hidden="true" focusable="false"><path class="dg-trunk" fill="none" stroke="#0b6e8a" stroke-width="3" stroke-linecap="round" d="M140 40 H280"/><text class="dg-small" fill="#4b5b5a" font-size="11" x="210" y="30" text-anchor="middle">IPsec · FTTE + 4G</text><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M75 63 V90 H140"/><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="10" y="18" width="130" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="75.0" y="38.0" text-anchor="middle">Town hall</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="75.0" y="54.0" text-anchor="middle">Hyper-V</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="280" y="18" width="130" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="345.0" y="38.0" text-anchor="middle">Workshops</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="345.0" y="54.0" text-anchor="middle">replication</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="140" y="72" width="140" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="210.0" y="92.0" text-anchor="middle">10 remote sites</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="210.0" y="108.0" text-anchor="middle">VPN IPsec · 4G</text></g></svg></a>
@@ -194,31 +191,35 @@
           Case study taken on as IT manager: 79 staff across 12 sites, two main sites linked together
           and ten remote sites over IPsec VPN on 4G.
         </p>
-        <ul class="points">
+        <details class="more" open><summary>Details</summary>
+          <ul class="points">
           <li><em>Deploy</em>: <code>10.SITE.VLAN.HOST/24</code> addressing plan, Active Directory and GPOs, Hyper-V on two sites with replication, Packet Tracer lab, plan of 63 unit tests</li>
           <li><em>Maintain and secure</em>: remaining gaps against ANSSI, GDPR and NIS2, business continuity and disaster recovery plans, IT security policy</li>
         </ul>
+        </details>
         <ul class="stack"><li>Hyper-V Replica</li><li>IPsec VPN</li><li>3-2-1-1-0 backup</li><li>BCP / DRP</li></ul>
         <a class="case-link" href="../en/projects/kernelac.html">Read the case study <span aria-hidden="true">→</span></a>
       </article>
 
-      <article class="project" data-kind="perso">
+      <article class="project" data-kind="perso" data-id="observabilite">
         <p class="kind perso">Personal · OVH VPS</p>
         <h3>Self-hosted observability stack</h3>
-        <a class="thumb" href="../en/projects/observability.html" tabindex="-1" aria-hidden="true"><img src="../assets/img/grafana-securite.webp" width="1531" height="399" loading="lazy" decoding="async" alt=""></a>
+        <a class="thumb schema" href="../en/projects/observability.html" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 420 130" aria-hidden="true" focusable="false"><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M130 35 H150 V65 H170"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M130 98 H150 V65"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" stroke-dasharray="5 4" d="M270 65 H300"/><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="10" y="12" width="120" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="70.0" y="32.0" text-anchor="middle">Prometheus</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="70.0" y="48.0" text-anchor="middle">metrics</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="10" y="75" width="120" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="70.0" y="95.0" text-anchor="middle">Loki</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="70.0" y="111.0" text-anchor="middle">logs</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="170" y="42" width="100" height="46" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="220.0" y="70.0" text-anchor="middle">Grafana</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="300" y="37" width="110" height="56" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="355.0" y="62.0" text-anchor="middle">Cloudflare</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="355.0" y="78.0" text-anchor="middle">tunnel · PIN</text></g></svg></a>
         <p>Full monitoring of an Ubuntu VPS: Prometheus, Grafana, Loki, Grafana Alloy, cAdvisor, node-exporter.</p>
-        <ul class="points">
+        <details class="more" open><summary>Details</summary>
+          <ul class="points">
           <li>Access through a Cloudflare Zero Trust tunnel with one-time PIN</li>
           <li>Hardened SSH: ed25519 keys only, password login disabled</li>
           <li>Custom dashboards: server overview, logs / security, map of IPs banned by fail2ban (GeoLite2)</li>
         </ul>
+        </details>
         <ul class="stack"><li>Prometheus</li><li>Grafana</li><li>Loki</li><li>Cloudflare</li><li>fail2ban</li></ul>
         <a class="case-link" href="../en/projects/observability.html">Read the case study <span aria-hidden="true">→</span></a>
       </article>
 
     </div>
 
-    <article class="project wide" data-kind="perso">
+    <article class="project wide" data-kind="perso" data-id="bako">
       <div class="wide-head">
         <p class="kind perso">Personal · in production</p>
         <h3>BAKO, a web platform for a gaming community</h3>
@@ -229,6 +230,7 @@
         </p>
       </div>
       <a class="thumb schema wide-thumb" href="../en/projects/bako.html" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 900 100" aria-hidden="true" focusable="false"><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M170 50 H190"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M350 50 H370"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M530 50 H550"/><path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.5" d="M710 50 H730"/><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="10" y="25" width="160" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="90.0" y="55.0" text-anchor="middle">Visitors</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="190" y="25" width="160" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="270.0" y="55.0" text-anchor="middle">Cloudflare</text></g><g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="370" y="25" width="160" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="450.0" y="47.0" text-anchor="middle">Nginx</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="450.0" y="63.0" text-anchor="middle">HTTPS</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="550" y="25" width="160" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="630.0" y="47.0" text-anchor="middle">Next.js</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="630.0" y="63.0" text-anchor="middle">systemd</text></g><g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="730" y="25" width="160" height="50" rx="6"/><text fill="#152120" font-size="14" font-weight="600" x="810.0" y="47.0" text-anchor="middle">PostgreSQL</text><text class="dg-sub" fill="#4b5b5a" font-size="11" x="810.0" y="63.0" text-anchor="middle">pg_dump</text></g></svg></a>
+      <details class="more" open><summary>Details</summary>
       <div class="wide-cols">
         <div>
           <p class="col-title">Application</p>
@@ -251,6 +253,7 @@
           </ul>
         </div>
       </div>
+      </details>
       <ul class="stack"><li>Next.js</li><li>PostgreSQL</li><li>Prisma</li><li>Nginx</li><li>systemd</li><li>GitHub Actions</li></ul>
       <a class="case-link" href="../en/projects/bako.html">Read the case study <span aria-hidden="true">→</span></a>
     </article>
@@ -296,13 +299,15 @@
         <div>
           <h3>Maintenance and installation technician, work-study (GMSI)</h3>
           <p class="meta">Smart Rx</p>
-          <ul class="points">
+          <details class="more past"><summary>Details</summary>
+            <ul class="points">
             <li>Preparation and maintenance of pharmacy IT (Windows / Debian, business software)</li>
             <li>Point of sale: Windows workstations, card terminals, French health-card readers (Sésame-Vitale)</li>
             <li>CCTV cameras, Pricer electronic shelf labels</li>
             <li>Networking: switches, 4G, Wi-Fi</li>
-            <li>Final project: <a href="../en/projects/deployment.html">WDS / MDT deployment server</a></li>
           </ul>
+          </details>
+          <p class="exp-highlight">Final project: <a href="../en/projects/deployment.html">WDS / MDT deployment server</a></p>
         </div>
       </li>
       <li>
@@ -310,10 +315,12 @@
         <div>
           <h3>IT technician, fixed-term contract</h3>
           <p class="meta">Info-Pix · Lescar (64)</p>
-          <ul class="points">
+          <details class="more past"><summary>Details</summary>
+            <ul class="points">
             <li>Diagnosis, replacement and upgrade of components</li>
             <li>Laptop screen and casing replacement</li>
           </ul>
+          </details>
         </div>
       </li>
       <li>
@@ -329,16 +336,16 @@
   <section id="skills">
     <div class="section-head">
       <h2>Skills</h2>
-      <p class="section-intro">Tools used at work, at school or on my own projects.</p>
+      <p class="section-intro">Tools used at work, at school or on my own projects. Click an underlined tool to see the projects where I used it.</p>
     </div>
     <dl class="skills">
-      <div><dt>Systems</dt><dd><ul class="chips"><li>Windows Server</li><li>RDS</li><li>FSLogix</li><li>Active Directory</li><li>GPO</li><li>Windows 10 / 11</li><li>WDS / MDT</li><li>Debian</li><li>Ubuntu</li><li>Linux Lite</li></ul></dd></div>
-      <div><dt>Networking</dt><dd><ul class="chips"><li>Routing</li><li>LAN / WAN</li><li>VLAN 802.1Q</li><li>IPsec VPN</li><li>Aruba switches</li><li>Wi-Fi</li><li>Cisco Packet Tracer</li></ul></dd></div>
-      <div><dt>Security</dt><dd><ul class="chips"><li>Stormshield</li><li>MFA / TOTP</li><li>Cloudflare Zero Trust</li><li>SSH hardening</li><li>fail2ban</li></ul></dd></div>
-      <div><dt>Virtualisation &amp; containers</dt><dd><ul class="chips"><li>Docker</li><li>Docker Compose</li><li>VMware</li><li>Hyper-V</li><li>OVH VPS</li><li>Apache Guacamole</li><li>MariaDB</li><li>Nginx</li></ul></dd></div>
-      <div><dt>Monitoring</dt><dd><ul class="chips"><li>Zabbix</li><li>Aruba Instant On</li><li>Prometheus</li><li>Grafana</li><li>Loki</li><li>Grafana Alloy</li><li>cAdvisor</li><li>node-exporter</li></ul></dd></div>
+      <div><dt>Systems</dt><dd><ul class="chips"><li><button type="button" class="chip-link" data-projects="deploiement kernelac">Windows Server<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="guacamole wyse">RDS<span class="sr-only">: see related projects</span></button></li><li>FSLogix</li><li><button type="button" class="chip-link" data-projects="guacamole kernelac">Active Directory<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">GPO<span class="sr-only">: see related projects</span></button></li><li>Windows 10 / 11</li><li><button type="button" class="chip-link" data-projects="deploiement">WDS / MDT<span class="sr-only">: see related projects</span></button></li><li>Debian</li><li><button type="button" class="chip-link" data-projects="observabilite bako">Ubuntu<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="wyse">Linux Lite<span class="sr-only">: see related projects</span></button></li></ul></dd></div>
+      <div><dt>Networking</dt><dd><ul class="chips"><li><button type="button" class="chip-link" data-projects="deploiement kernelac">Routing<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">LAN / WAN<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="leon kernelac">VLAN 802.1Q<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">IPsec VPN<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="leon">Aruba switches<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">Wi-Fi<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">Cisco Packet Tracer<span class="sr-only">: see related projects</span></button></li></ul></dd></div>
+      <div><dt>Security</dt><dd><ul class="chips"><li><button type="button" class="chip-link" data-projects="leon">Stormshield<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="guacamole kernelac">MFA / TOTP<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">Cloudflare Zero Trust<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">SSH hardening<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">fail2ban<span class="sr-only">: see related projects</span></button></li></ul></dd></div>
+      <div><dt>Virtualisation &amp; containers</dt><dd><ul class="chips"><li><button type="button" class="chip-link" data-projects="guacamole">Docker<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="guacamole">Docker Compose<span class="sr-only">: see related projects</span></button></li><li>VMware</li><li><button type="button" class="chip-link" data-projects="kernelac">Hyper-V<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite bako">OVH VPS<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="guacamole">Apache Guacamole<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="guacamole">MariaDB<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="bako">Nginx<span class="sr-only">: see related projects</span></button></li></ul></dd></div>
+      <div><dt>Monitoring</dt><dd><ul class="chips"><li><button type="button" class="chip-link" data-projects="leon kernelac">Zabbix<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="leon">Aruba Instant On<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">Prometheus<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">Grafana<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">Loki<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">Grafana Alloy<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">cAdvisor<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="observabilite">node-exporter<span class="sr-only">: see related projects</span></button></li></ul></dd></div>
       <div><dt>Scripting</dt><dd><ul class="chips"><li>PowerShell</li><li>Bash</li></ul></dd></div>
-      <div><dt>Support &amp; M365</dt><dd><ul class="chips"><li>AD → Microsoft 365 sync (Entra Connect)</li><li>Outlook / Exchange</li><li>GestSup</li><li>GLPI</li><li>ServiceNow</li><li>CMDB</li><li>Wildix IP telephony</li></ul></dd></div>
+      <div><dt>Support &amp; M365</dt><dd><ul class="chips"><li>AD → Microsoft 365 sync (Entra Connect)</li><li>Outlook / Exchange</li><li><button type="button" class="chip-link" data-projects="leon">GestSup<span class="sr-only">: see related projects</span></button></li><li><button type="button" class="chip-link" data-projects="kernelac">GLPI<span class="sr-only">: see related projects</span></button></li><li>ServiceNow</li><li>CMDB</li><li>Wildix IP telephony</li></ul></dd></div>
     </dl>
   </section>
 
@@ -400,6 +407,15 @@
 </main>
 
 <footer class="wrap">
+  <nav class="footer-cases" aria-label="Case studies">
+    <p class="col-title">Case studies</p>
+      <a href="projects/leon.html">Network switching (Léon)</a>
+      <a href="projects/guacamole.html">Guacamole gateway</a>
+      <a href="projects/deployment.html">Deployment server</a>
+      <a href="projects/kernelac.html">Town hall IT (Kernelac)</a>
+      <a href="projects/observability.html">Observability stack</a>
+      <a href="projects/bako.html">BAKO</a>
+  </nav>
   <div class="footer-inner">
     <p>Thomas Jourda · Systems &amp; network technician · 2026</p>
     <nav aria-label="Footer">
@@ -414,6 +430,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </a>
 <!-- BODY:END -->
-<script src="../assets/main.js?v=20261125d"></script>
+<script src="../assets/main.js?v=20261204a"></script>
 </body>
 </html>

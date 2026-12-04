@@ -7,11 +7,13 @@ const T = EN ? {
   project: (n) => `${n} project${n > 1 ? "s" : ""}`,
   kinds: { all: "", pro: " (work)", perso: " (personal)", ecole: " (school)" },
   copied: "Copied", selected: "Selected", copy: "Copy",
+  withTool: (n, t) => `${n} project${n > 1 ? "s" : ""} using ${t}`,
 } : {
   toLight: "Passer en thème clair", toDark: "Passer en thème sombre",
   project: (n) => `${n} projet${n > 1 ? "s" : ""}`,
   kinds: { all: "", pro: " pro", perso: " perso", ecole: " d'école" },
   copied: "Copié", selected: "Sélectionné", copy: "Copier",
+  withTool: (n, t) => `${n} projet${n > 1 ? "s" : ""} avec ${t}`,
 };
 
 // ---------- Thème clair / sombre ----------
@@ -117,8 +119,41 @@ filters.forEach((btn) => btn.addEventListener("click", () => {
     if (show) n++;
   });
   if (count) count.textContent = T.project(n) + (T.kinds[f] || "");
+  if (resetBtn) resetBtn.hidden = true;
   balanceGrid();
 }));
+
+// ---------- Compétences : un outil affiche les projets où il a servi ----------
+const resetBtn = document.getElementById("filter-reset");
+const projectsSection = document.getElementById("projets") || document.getElementById("projects");
+document.querySelectorAll(".chip-link").forEach((chip) => chip.addEventListener("click", () => {
+  const ids = chip.dataset.projects.split(" ");
+  const label = chip.firstChild.textContent.trim();
+  let n = 0;
+  projects.forEach((p) => {
+    const show = ids.includes(p.dataset.id);
+    p.hidden = !show;
+    if (show) n++;
+  });
+  filters.forEach((b) => b.setAttribute("aria-pressed", "false"));
+  if (count) count.textContent = T.withTool(n, label);
+  if (resetBtn) resetBtn.hidden = false;
+  balanceGrid();
+  projectsSection?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}));
+resetBtn?.addEventListener("click", () => {
+  document.querySelector('.filter[data-filter="all"]')?.click();
+  resetBtn.hidden = true;
+});
+
+// ---------- Détails des cartes : repliés sur téléphone, toujours ouverts sur écran large ----------
+const narrow = window.matchMedia("(max-width: 760px)");
+const cardDetails = [...document.querySelectorAll("details.more:not(.past)")];
+function syncDetails() {
+  cardDetails.forEach((d) => { d.open = !narrow.matches; });
+}
+syncDetails();
+narrow.addEventListener?.("change", syncDetails);
 
 // ---------- Copie de l'adresse e-mail ----------
 const email = document.getElementById("email");
