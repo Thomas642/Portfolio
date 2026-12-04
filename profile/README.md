@@ -52,7 +52,7 @@ Rédaction de procédures d'installation versionnées, diagnostic d'incompatibil
 ### 🎮 BAKO, plateforme web d'une communauté de jeu (perso, en production)
 Gestion d'une « famille » de joueurs sur un serveur DarkRP (membres, recrutement, sanctions, événements), en remplacement d'un Google Sheets.
 Next.js + TypeScript, PostgreSQL/Prisma, connexion Steam OpenID. Hébergé sur VPS OVH : Nginx + Let's Encrypt, systemd, sauvegarde quotidienne de la base, CI/CD GitHub Actions.
-→ [Voir le site](https://famille.gameone-val.com) · [Lire l'étude de cas](https://thomas642.github.io/Portfolio/projets/bako.html)
+→ [Lire l'étude de cas](https://thomas642.github.io/Portfolio/projets/bako.html)
 
 ---
 
