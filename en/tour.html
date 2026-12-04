@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Thomas Jourda">
-<meta property="og:title" content="One rack, six projects">
+<meta property="og:title" content="One rack, five projects">
 <meta property="og:description" content="3D guided tour: each device in a rack leads to a project by Thomas Jourda, systems and network technician.">
 <meta property="og:url" content="https://thomas642.github.io/Portfolio/en/tour.html">
 <meta property="og:image" content="https://thomas642.github.io/Portfolio/assets/og-image-en.png">
@@ -26,7 +26,7 @@
 <meta name="theme-color" content="#0f1618" media="(prefers-color-scheme: dark)">
 <!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../assets/style.css?v=20261204g">
+<link rel="stylesheet" href="../assets/style.css?v=20261204h">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 </head>
@@ -40,7 +40,6 @@
       <a href="#network">Network</a>
       <a href="#access">Access</a>
       <a href="#deployment">Deployment</a>
-      <a href="#virtualisation">Virtualisation</a>
       <a href="#monitoring">Monitoring</a>
       <a href="#production">Production</a>
     </nav>
@@ -64,7 +63,7 @@
     <div class="tour-steps">
       <section class="tour-step tour-intro" data-focus="" data-view="all">
         <p class="eyebrow">Guided tour</p>
-        <h1>One rack, six projects</h1>
+        <h1>One rack, five projects</h1>
         <p class="lead">Each device in this symbolic rack stands for a project I carried out, at work, at school or on my own server. Scroll to open it.</p>
         <p class="tour-scroll" aria-hidden="true">Scroll ↓</p>
       </section>
@@ -86,28 +85,22 @@
         <p>My final project at Smart Rx: a Windows Server 2022 machine on reclaimed hardware, with DHCP, WDS and MDT. A workstation boots over PXE and receives its master; the technician now spends only 3 to 4 minutes on it.</p>
         <a class="case-link" href="projects/deployment.html">Read the case study <span aria-hidden="true">→</span></a>
       </section>
-      <section id="virtualisation" class="tour-step" data-focus="6" data-view="side">
-        <p class="tour-kicker">04 — Virtualisation</p>
-        <h2>A town hall's IT across two replicated sites.</h2>
-        <p>Bachelor case study on a fictional town hall with 79 staff across 12 sites: Hyper-V on two sites with replication, 7 VLANs, IPsec VPN to ten remote sites, then continuity, recovery and security policy.</p>
-        <a class="case-link" href="projects/kernelac.html">Read the case study <span aria-hidden="true">→</span></a>
-      </section>
       <section id="monitoring" class="tour-step" data-focus="7" data-view="close">
-        <p class="tour-kicker">05 — Monitoring</p>
+        <p class="tour-kicker">04 — Monitoring</p>
         <h2>Seeing what happens on my own VPS.</h2>
         <p>Prometheus, node-exporter and cAdvisor for metrics, Grafana Alloy and Loki for logs, Grafana for dashboards. Access only goes through a Cloudflare Zero Trust tunnel with a one-time PIN.</p>
         <a class="case-link" href="projects/observability.html">Read the case study <span aria-hidden="true">→</span></a>
       </section>
       <section id="production" class="tour-step" data-focus="8" data-view="close">
-        <p class="tour-kicker">06 — Production</p>
+        <p class="tour-kicker">05 — Production</p>
         <h2>A web application run end to end.</h2>
         <p>BAKO, a gaming community's platform: Next.js and PostgreSQL behind Nginx on an OVH VPS, systemd services, a daily database backup and automatic deployment with GitHub Actions.</p>
         <a class="case-link" href="projects/bako.html">Read the case study <span aria-hidden="true">→</span></a>
       </section>
       <section class="tour-step tour-outro" data-focus="" data-view="all" data-explode="1">
-        <p class="tour-kicker">07 — Overview</p>
+        <p class="tour-kicker">06 — Overview</p>
         <h2>The whole rack, open.</h2>
-        <p>Network, access, deployment, virtualisation, monitoring, production: the building blocks of an IT system, put in place through my work-study years and my projects.</p>
+        <p>Network, access, deployment, monitoring, production: the building blocks of an IT system, put in place through my work-study years and my projects.</p>
         <div class="cta"><a class="btn primary" href="index.html#projects">See all projects</a><a class="btn" href="index.html#contact">Get in touch</a></div>
       </section>
     </div>
@@ -120,7 +113,6 @@
       <a href="projects/leon.html">Network switching (Léon)</a>
       <a href="projects/guacamole.html">Guacamole gateway</a>
       <a href="projects/deployment.html">Deployment server</a>
-      <a href="projects/kernelac.html">Town hall IT (Kernelac)</a>
       <a href="projects/observability.html">Observability stack</a>
       <a href="projects/bako.html">BAKO</a>
   </nav>
@@ -138,7 +130,7 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </a>
 <!-- BODY:END -->
-<script src="../assets/main.js?v=20261204g"></script>
-<script type="module" src="../assets/rack3d.js?v=20261204g"></script>
+<script src="../assets/main.js?v=20261204h"></script>
+<script type="module" src="../assets/rack3d.js?v=20261204h"></script>
 </body>
 </html>
