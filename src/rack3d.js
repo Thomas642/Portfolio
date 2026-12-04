@@ -44,8 +44,9 @@ const FACES = {
 
 export function mountRack(host, units, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // ombres recalculées seulement quand les équipements bougent
   const canvas = renderer.domElement; canvas.className = "rack3d-canvas";
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
@@ -163,7 +164,7 @@ export function mountRack(host, units, opts = {}) {
 
   // Boucle de rendu : seulement quand la baie est visible et l'onglet actif
   let visible = true, last = 0, blinkAt = 0, raf = 0;
-  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; }
   new ResizeObserver(resize).observe(host); resize();
   function frame(t) {
     raf = 0; if (!visible || document.hidden) return;
@@ -178,7 +179,7 @@ export function mountRack(host, units, opts = {}) {
       if (Math.abs(nz - m.position.z) > 1e-4 || Math.abs(ny - m.position.y) > 1e-4) moving = true;
       m.position.z = nz; m.position.y = ny;
     });
-    if (moving) placeLeds();
+    if (moving) { placeLeds(); renderer.shadowMap.needsUpdate = true; }
     if (!opts.reduced && t - blinkAt > 220) { blinkAt = t; for (let n = 0; n < 6; n++) { const k = Math.floor(Math.random() * ledSpots.length); ledMesh.setColorAt(k, Math.random() < 0.75 ? on : off); } ledMesh.instanceColor.needsUpdate = true; }
     if (tween && !dragging) {
       const k = Math.min(1, dt * 3.2);
