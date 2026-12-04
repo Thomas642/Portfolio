@@ -84,4 +84,16 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://thomas642.github.io/Portfolio/projets/deploiement.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://thomas642.github.io/Portfolio/en/projects/deployment.html"/>
   </url>
+  <url>
+    <loc>https://thomas642.github.io/Portfolio/visite.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thomas642.github.io/Portfolio/visite.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thomas642.github.io/Portfolio/en/tour.html"/>
+  </url>
+  <url>
+    <loc>https://thomas642.github.io/Portfolio/en/tour.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thomas642.github.io/Portfolio/visite.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thomas642.github.io/Portfolio/en/tour.html"/>
+  </url>
 </urlset>

@@ -55,7 +55,7 @@ export function mountRack(host, units, opts = {}) {
   camera.position.set(2.6, 1.15, 3.6);
   scene.add(new HemisphereLight(0xe8f1f3, 0x1a2023, 1.6));
   const sun = new DirectionalLight(0xffffff, 2.4); sun.position.set(3, 5, 4); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); scene.add(sun);
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, far: 20 }); scene.add(sun);
   const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ opacity: 0.22 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   // Châssis de la baie
@@ -115,8 +115,26 @@ export function mountRack(host, units, opts = {}) {
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, H / 2, 0); controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
   controls.minPolarAngle = 0.9; controls.maxPolarAngle = 1.75; controls.rotateSpeed = 0.7;
-  controls.autoRotate = !opts.reduced; controls.autoRotateSpeed = 0.6;
-  controls.addEventListener("start", () => { controls.autoRotate = false; host.classList.add("touched"); });
+  controls.autoRotate = !opts.reduced && !opts.tour; controls.autoRotateSpeed = 0.6;
+  let dragging = false;
+  controls.addEventListener("start", () => { controls.autoRotate = false; dragging = true; host.classList.add("touched"); });
+  controls.addEventListener("end", () => { dragging = false; });
+  // Visite : sur écran tactile, la baie ne capte pas le doigt pour laisser défiler la page
+  if (opts.tour && matchMedia("(pointer: coarse)").matches) { controls.enabled = false; canvas.style.touchAction = "pan-y"; }
+
+  // Cadrage d'un ou plusieurs équipements (visite guidée)
+  let focusSet = null; let tween = false;
+  const camGoal = camera.position.clone(); const tgtGoal = controls.target.clone();
+  const VIEWS = { all: [2.6, 1.15, 3.6], close: [2.35, 0.45, 3.35], side: [-2.45, 0.5, 3.15] };
+  function focus(indices, view = "close") {
+    focusSet = indices && indices.length ? new Set(indices) : null;
+    const devs = rack.children.filter((m) => m.userData.baseY !== undefined && (!focusSet || focusSet.has(m.userData.index)));
+    const y = focusSet ? devs.reduce((a, m) => a + m.userData.baseY, 0) / devs.length : H / 2;
+    const [x, dy, z] = VIEWS[view] || VIEWS.close;
+    tgtGoal.set(0, y, 0.2); camGoal.set(x, y + dy, z); tween = true;
+    rack.children.forEach((m) => { if (m.userData.front) m.userData.front.color.setHex(!focusSet || focusSet.has(m.userData.index) ? 0xffffff : 0x5a6366); });
+    start();
+  }
 
   // Vue éclatée
   let exploded = false;
@@ -149,7 +167,7 @@ export function mountRack(host, units, opts = {}) {
     rack.children.forEach((m) => {
       if (m.userData.baseY === undefined) return;
       const goal = exploded ? 0.28 + (m.userData.index % 2) * 0.12 : 0;
-      const sel = m === selected ? 0.22 : 0;
+      const sel = m === selected || (focusSet && focusSet.has(m.userData.index)) ? 0.22 : 0;
       const z = 0.02 + goal + sel; const y = m.userData.baseY + (exploded ? (m.userData.index - units.length / 2) * 0.035 : 0);
       const nz = m.position.z + (z - m.position.z) * Math.min(1, dt * 8), ny = m.position.y + (y - m.position.y) * Math.min(1, dt * 8);
       if (Math.abs(nz - m.position.z) > 1e-4 || Math.abs(ny - m.position.y) > 1e-4) moving = true;
@@ -157,6 +175,11 @@ export function mountRack(host, units, opts = {}) {
     });
     if (moving) placeLeds();
     if (!opts.reduced && t - blinkAt > 220) { blinkAt = t; for (let n = 0; n < 6; n++) { const k = Math.floor(Math.random() * ledSpots.length); ledMesh.setColorAt(k, Math.random() < 0.75 ? on : off); } ledMesh.instanceColor.needsUpdate = true; }
+    if (tween && !dragging) {
+      const k = Math.min(1, dt * 3.2);
+      camera.position.lerp(camGoal, k); controls.target.lerp(tgtGoal, k);
+      if (camera.position.distanceTo(camGoal) < 0.002) tween = false;
+    }
     controls.update();
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
@@ -165,5 +188,5 @@ export function mountRack(host, units, opts = {}) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(host);
   document.addEventListener("visibilitychange", start);
   start();
-  return { setExploded, isExploded: () => exploded, select };
+  return { setExploded, isExploded: () => exploded, select, focus };
 }

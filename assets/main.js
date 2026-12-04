@@ -85,7 +85,8 @@ if ("IntersectionObserver" in window && sections.length) {
     const first = sections.find((s) => visible.get(s.id));
     if (first) setActive(first.id);
     else if (window.scrollY < sections[0].offsetTop - 200) setActive("");
-  }, { rootMargin: "-35% 0px -55% 0px" });
+  }, { rootMargin: !document.querySelector(".tour") ? "-35% 0px -55% 0px"
+    : matchMedia("(max-width: 899px)").matches ? "-56% 0px -38% 0px" : "-45% 0px -45% 0px" }); // visite : même repère que la baie
   sections.forEach((s) => io.observe(s));
   window.addEventListener("scroll", () => {
     if (atBottom()) setActive(sections[sections.length - 1].id);

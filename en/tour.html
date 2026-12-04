@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Rack tour · Thomas Jourda</title>
+<meta name="description" content="3D guided tour: each device in a rack leads to a project by Thomas Jourda, systems and network technician.">
+<link rel="canonical" href="https://thomas642.github.io/Portfolio/en/tour.html">
+<link rel="alternate" hreflang="fr" href="https://thomas642.github.io/Portfolio/visite.html">
+<link rel="alternate" hreflang="en" href="https://thomas642.github.io/Portfolio/en/tour.html">
+<link rel="alternate" hreflang="x-default" href="https://thomas642.github.io/Portfolio/visite.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Thomas Jourda">
+<meta property="og:title" content="One rack, six projects">
+<meta property="og:description" content="3D guided tour: each device in a rack leads to a project by Thomas Jourda, systems and network technician.">
+<meta property="og:url" content="https://thomas642.github.io/Portfolio/en/tour.html">
+<meta property="og:image" content="https://thomas642.github.io/Portfolio/assets/og-image-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Thomas Jourda, systems and network technician">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1618" media="(prefers-color-scheme: dark)">
+<!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=20261204e">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+</head>
+<body>
+<!-- BODY:START -->
+<a class="skip" href="#visite">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html" aria-label="Thomas Jourda, portfolio home"><span class="mono-tag" aria-hidden="true">TJ</span>Thomas Jourda</a>
+    <nav class="mainnav" aria-label="Sections">
+      <a href="#network">Network</a>
+      <a href="#access">Access</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#virtualisation">Virtualisation</a>
+      <a href="#monitoring">Monitoring</a>
+      <a href="#production">Production</a>
+    </nav>
+    <div class="top-actions">
+      <a class="lang-switch" href="../visite.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<main id="top" class="wrap tour-page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="index.html">← Home</a>
+  </nav>
+  <div class="tour" id="visite">
+    <div class="tour-stage-wrap"><div class="tour-stage rack3d-stage"></div></div>
+    <div class="tour-steps">
+      <section class="tour-step tour-intro" data-focus="" data-view="all">
+        <p class="eyebrow">Guided tour</p>
+        <h1>One rack, six projects</h1>
+        <p class="lead">Each device in this symbolic rack stands for a project I carried out, at work, at school or on my own server. Scroll to open it.</p>
+        <p class="tour-scroll" aria-hidden="true">Scroll ↓</p>
+      </section>
+      <section id="network" class="tour-step" data-focus="0,1,2" data-view="close">
+        <p class="tour-kicker">01 — Network</p>
+        <h2>Nine switches replaced without stopping production.</h2>
+        <p>At the Léon site of Scieries Lesbats, I mapped the ports, pre-configured the Aruba Instant On 1930 units (naming, VLANs, management IPs), then swapped the switches while production was shut. The result: a fleet that is 100% manageable and monitored in Zabbix and Instant On.</p>
+        <a class="case-link" href="projects/leon.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="access" class="tour-step" data-focus="3,4" data-view="close">
+        <p class="tour-kicker">02 — Remote access</p>
+        <h2>A gateway instead of AnyDesk.</h2>
+        <p>Containerised Apache Guacamole (guacd, MariaDB) with Docker Compose, on a server in a DMZ. Rights come from Active Directory over LDAPS and from GRP-GUAC-* groups kept in a dedicated OU; every connection asks for a TOTP code.</p>
+        <a class="case-link" href="projects/guacamole.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="deployment" class="tour-step" data-focus="5" data-view="close">
+        <p class="tour-kicker">03 — Deployment</p>
+        <h2>A bench of 7 workstations in 43 minutes instead of 210.</h2>
+        <p>My final project at Smart Rx: a Windows Server 2022 machine on reclaimed hardware, with DHCP, WDS and MDT. A workstation boots over PXE and receives its master; the technician now spends only 3 to 4 minutes on it.</p>
+        <a class="case-link" href="projects/deployment.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="virtualisation" class="tour-step" data-focus="6" data-view="side">
+        <p class="tour-kicker">04 — Virtualisation</p>
+        <h2>A town hall's IT across two replicated sites.</h2>
+        <p>Bachelor case study on a fictional town hall with 79 staff across 12 sites: Hyper-V on two sites with replication, 7 VLANs, IPsec VPN to ten remote sites, then continuity, recovery and security policy.</p>
+        <a class="case-link" href="projects/kernelac.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="monitoring" class="tour-step" data-focus="7" data-view="close">
+        <p class="tour-kicker">05 — Monitoring</p>
+        <h2>Seeing what happens on my own VPS.</h2>
+        <p>Prometheus, node-exporter and cAdvisor for metrics, Grafana Alloy and Loki for logs, Grafana for dashboards. Access only goes through a Cloudflare Zero Trust tunnel with a one-time PIN.</p>
+        <a class="case-link" href="projects/observability.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section id="production" class="tour-step" data-focus="8" data-view="close">
+        <p class="tour-kicker">06 — Production</p>
+        <h2>A web application run end to end.</h2>
+        <p>BAKO, a gaming community's platform: Next.js and PostgreSQL behind Nginx on an OVH VPS, systemd services, a daily database backup and automatic deployment with GitHub Actions.</p>
+        <a class="case-link" href="projects/bako.html">Read the case study <span aria-hidden="true">→</span></a>
+      </section>
+      <section class="tour-step tour-outro" data-focus="" data-view="all" data-explode="1">
+        <p class="tour-kicker">07 — Overview</p>
+        <h2>The whole rack, open.</h2>
+        <p>Network, access, deployment, virtualisation, monitoring, production: the building blocks of an IT system, put in place through my work-study years and my projects.</p>
+        <div class="cta"><a class="btn primary" href="index.html#projects">See all projects</a><a class="btn" href="index.html#contact">Get in touch</a></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <nav class="footer-cases" aria-label="Case studies">
+    <p class="col-title">Case studies</p>
+      <a href="projects/leon.html">Network switching (Léon)</a>
+      <a href="projects/guacamole.html">Guacamole gateway</a>
+      <a href="projects/deployment.html">Deployment server</a>
+      <a href="projects/kernelac.html">Town hall IT (Kernelac)</a>
+      <a href="projects/observability.html">Observability stack</a>
+      <a href="projects/bako.html">BAKO</a>
+  </nav>
+  <div class="footer-inner">
+    <p>Thomas Jourda · Systems &amp; network technician · 2026</p>
+    <nav aria-label="Footer">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  </div>
+</footer>
+
+<a id="to-top" class="to-top" href="#top" aria-label="Back to top of page" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<!-- BODY:END -->
+<script src="../assets/main.js?v=20261204e"></script>
+<script type="module" src="../assets/rack3d.js?v=20261204e"></script>
+</body>
+</html>
