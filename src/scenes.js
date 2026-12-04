@@ -7,12 +7,12 @@ const fmt = (min) => { const m = Math.floor(min), s = Math.round((min - m) * 60)
 function leon(S, ui, fr) {
   const L = fr ? { core: "Cœur", kept: "conservé", old: "Ancien switch", oldSub: "hétérogène", before: "Avant", after: "Après",
     sBefore: "Avant : des switchs de plusieurs constructeurs (Cisco, Dell…), certains non manageables. Sans SNMP ni VLAN, la supervision restait incomplète.",
-    sAfter: "Après : 9 Aruba Instant On 1930, VLAN 802.1Q, tous supervisés dans Zabbix et Instant On. Touchez un switch pour sa fiche.",
+    sAfter: "Après : 9 Aruba Instant On 1930, VLAN 802.1Q, tous supervisés dans Zabbix et Instant On (les ondes). Touchez un switch pour sa fiche.",
     p8: "8 ports", p24: "24 ports", ref8: "Référence JL681A : 8 ports Gigabit + 2 SFP", ref24: "Référence JL683B : 24 ports Gigabit + 4 SFP+",
     up: "Relié à", sup: "Supervisé dans Zabbix et Instant On", coreInfo: "Switch cœur conservé, hors périmètre du remplacement.", oldInfo: "Remplacé par un Aruba Instant On 1930.", trunk: "trunk" }
     : { core: "Core", kept: "kept", old: "Old switch", oldSub: "mixed brands", before: "Before", after: "After",
     sBefore: "Before: switches from several brands (Cisco, Dell…), some unmanaged. With no SNMP and no VLANs, monitoring was incomplete.",
-    sAfter: "After: 9 Aruba Instant On 1930 units, 802.1Q VLANs, all monitored in Zabbix and Instant On. Tap a switch for its details.",
+    sAfter: "After: 9 Aruba Instant On 1930 units, 802.1Q VLANs, all monitored in Zabbix and Instant On (the pulses). Tap a switch for its details.",
     p8: "8 ports", p24: "24 ports", ref8: "Part JL681A: 8 Gigabit ports + 2 SFP", ref24: "Part JL683B: 24 Gigabit ports + 4 SFP+",
     up: "Linked to", sup: "Monitored in Zabbix and Instant On", coreInfo: "Core switch kept, outside the replacement scope.", oldInfo: "Replaced with an Aruba Instant On 1930.", trunk: "trunk" };
   const Z = fr ? { ref: "Réfectoire", t1: "Trieur 1", t2: "Trieur 2", c2: "Canter 2", rf: "Refonte", me: "Mécanique", e1: "Extension 1", e2: "Extension 2", se: "Sécurité" }
@@ -29,14 +29,15 @@ function leon(S, ui, fr) {
       info: { title: name[id], lines: [p === 24 ? L.ref24 : L.ref8, `${L.up} : ${parentName}`.replace(" :", fr ? " :" : ":"), L.sup], p } });
     const pp = S.nodes.get(parent).center(); const mz = (pp.z + z) / 2;
     S.link(`l-${id}`, parent, id, { via: [[pp.x, 0, mz], [x, 0, mz]] });
+    S.leds(id, p); S.rings(id, { y: 0.55, size: 2.6, period: 2.4, on: false, color: "active" });
   });
   let mode = "after";
-  const loops = () => { S.stopPackets(); if (mode !== "after") return;
+  const loops = () => { S.stopPackets();
     S.packet(["k12", "k23", { id: "k23", rev: true }, { id: "k12", rev: true }], { loop: true, speed: 2.2 });
     sw.forEach(([id], i) => S.packet([`l-${id}`, { id: `l-${id}`, rev: true }], { loop: true, speed: 1.1 + (i % 3) * 0.25 })); };
   const set = (m) => {
-    mode = m; bBefore.setAttribute("aria-pressed", String(m === "before")); bAfter.setAttribute("aria-pressed", String(m === "after"));
-    sw.forEach(([id, , , , p]) => { S.setNode(id, m === "after" ? "done" : "off"); S.relabel(id, m === "after" ? name[id] : L.old, m === "after" ? `1930 · ${p === 24 ? L.p24 : L.p8}` : L.oldSub); });
+    const swap = m !== mode; mode = m; bBefore.setAttribute("aria-pressed", String(m === "before")); bAfter.setAttribute("aria-pressed", String(m === "after"));
+    sw.forEach(([id, , , , p], i) => { S.setNode(id, m === "after" ? "done" : "off"); S.waves(id, m === "after"); if (swap) S.pop(id, i * 0.07); S.relabel(id, m === "after" ? name[id] : L.old, m === "after" ? `1930 · ${p === 24 ? L.p24 : L.p8}` : L.oldSub); });
     ui.status(m === "after" ? L.sAfter : L.sBefore); loops(); S.start();
   };
   const bBefore = ui.button(L.before, () => set("before")); const bAfter = ui.button(L.after, () => set("after"));
@@ -67,10 +68,11 @@ function deploiement(S, ui, fr) {
     const id = `w${i + 1}`; ws.push(id);
     S.node(id, { pos: [x, 0, z], size: [0.9, 0.62, 0.55], label: `${L.ws} ${i + 1}`, sub: "—", labelWidth: 1.1, info: { title: `${L.ws} ${i + 1}`, lines: L.wsInfo } });
     S.link(`l-${id}`, "sw", id, { via: [[0.6, 0, -0.4], [x, 0, -0.4]] });
+    S.screen(id);
   }
   const PH = [["PXE", 0, 0.03], ["DHCP", 0.03, 0.06], ["WDS", 0.06, 0.15], ["MDT", 0.15, 1]];
   let running = false;
-  const reset = () => { ws.forEach((id, i) => { S.setNode(id, "idle"); S.relabel(id, `${L.ws} ${i + 1}`, "—"); }); ui.status(L.idle); ui.result(null); };
+  const reset = () => { ws.forEach((id, i) => { S.setNode(id, "idle"); S.relabel(id, `${L.ws} ${i + 1}`, "—"); S.progress(id, 0); S.nodes.get(id).mesh.userData.phase = null; }); ui.status(L.idle); ui.result(null); };
   const run = async () => {
     if (running) return; running = true; btn.disabled = true; reset();
     const total = 15, realMs = 13000; const t0 = performance.now(); const offs = ws.map((_, i) => i * 0.012);
@@ -79,10 +81,11 @@ function deploiement(S, ui, fr) {
       ui.status(`${L.clock} : ${fmt(min)} / ${fmt(total)}`);
       ws.forEach((id, i) => {
         const q = Math.max(0, Math.min(1, (p - offs[i]) / (1 - offs[6]))); const ph = PH.find(([, a, b]) => q >= a && q < b);
-        if (q >= 1) { if (S.nodes.get(id).mesh.userData.state !== "ok") { S.setNode(id, "ok"); S.relabel(id, `${L.ws} ${i + 1}`, L.ready); } return; }
+        if (q >= 1) { if (S.nodes.get(id).mesh.userData.state !== "ok") { S.setNode(id, "ok"); S.progress(id, 1); S.relabel(id, `${L.ws} ${i + 1}`, L.ready); } return; }
         if (q <= 0) return;
+        S.progress(id, q);
         const prev = S.nodes.get(id).mesh.userData.phase; const name = ph[0];
-        const sub = name === "MDT" ? `MDT ${Math.floor(((q - 0.15) / 0.85) * 100)} %` : name;
+        const sub = name === "MDT" ? `MDT ${Math.floor(((q - 0.15) / 0.85) * 10) * 10} %` : name;
         if (prev !== sub) { S.nodes.get(id).mesh.userData.phase = sub; S.relabel(id, `${L.ws} ${i + 1}`, sub); }
         if (prev?.split(" ")[0] !== name) {
           S.setNode(id, "active");
@@ -123,9 +126,9 @@ function guacamole(S, ui, fr) {
       "5. guacd opens the session to a production system (kilns, workstations).",
       "5. guacd opens an RDP session to one of the company's RDS servers, to update software or troubleshoot."],
     idle: "Pick a profile to follow a connection step by step." };
-  S.zone({ pos: [0, 0, 0.2], size: [5.2, 1.4, 4.4], label: L.dmz, labelWidth: 2.4, labelAt: [1.2, 2.2] });
-  S.node("user", { pos: [-5.4, 0, 0], size: [1, 0.7, 0.7], label: L.user, sub: L.userSub });
-  S.node("guac", { pos: [-1.2, 0, -0.6], size: [1.3, 0.8, 0.9], core: true, label: "Guacamole", sub: L.gSub });
+  S.zone({ pos: [0, 0, 0.2], size: [5.2, 1.4, 4.4], label: L.dmz, labelWidth: 2.4, labelAt: [2.2, 2.2] });
+  S.node("user", { pos: [-5.4, 0, 0], shape: "person", label: L.user, sub: L.userSub });
+  S.node("guac", { pos: [-1.2, 0, -0.6], size: [1.3, 0.8, 0.9], core: true, label: "Guacamole", sub: L.gSub }); S.padlock("guac");
   S.node("guacd", { pos: [1.3, 0, -0.6], size: [1.1, 0.6, 0.8], label: "guacd", sub: L.dSub });
   S.node("maria", { pos: [0, 0, 1.4], size: [1.1, 0.6, 0.8], label: "MariaDB", sub: L.mSub });
   S.node("ad", { pos: [-1.2, 0, -4.4], size: [1.4, 0.8, 0.9], label: L.ad, sub: L.adSub, labelWidth: 1.9 });
@@ -135,12 +138,12 @@ function guacamole(S, ui, fr) {
   S.link("g-m", "guac", "maria", { via: [[-1.2, 0, 1.4]] }); S.link("g-d", "guac", "guacd");
   S.link("d-p", "guacd", "prod", { via: [[3.4, 0, -0.6], [3.4, 0, -1.6]] }); S.link("d-r", "guacd", "rds", { via: [[3.4, 0, -0.6], [3.4, 0, 1.6]], label: "RDP", labelAt: 0.75 });
   const all = ["user", "guac", "guacd", "maria", "ad", "prod", "rds"]; let busy = false;
-  const reset = () => { all.forEach((n) => S.setNode(n, "idle")); ["u-g", "g-ad", "g-m", "g-d", "d-p", "d-r"].forEach((l) => S.setLink(l, "idle")); ui.status(L.idle); };
+  const reset = () => { S.stopPackets(); S.lock("guac", "hidden"); all.forEach((n) => S.setNode(n, "idle")); ["u-g", "g-ad", "g-m", "g-d", "d-p", "d-r"].forEach((l) => S.setLink(l, "idle")); ui.status(L.idle); };
   const run = async (vendor) => {
     if (busy) return; busy = true; reset(); const st = (i) => ui.status(L.steps[i]);
     st(0); S.setNode("user", "active"); S.setLink("u-g", "on"); await S.flow("u-g"); S.setNode("guac", "active"); await S.wait(700);
     st(1); S.setLink("g-ad", "on"); await S.flow("g-ad"); S.setNode("ad", "done"); await S.flow({ id: "g-ad", rev: true }); await S.wait(600);
-    st(2); S.setNode("guac", "warn"); await S.wait(1400); S.setNode("guac", "active");
+    st(2); S.lock("guac", "closed"); await S.wait(1600); S.lock("guac", "open"); await S.wait(600);
     st(3); S.setLink("g-m", "on"); await S.flow("g-m"); S.setNode("maria", "done"); await S.flow({ id: "g-m", rev: true }); await S.wait(500);
     st(vendor ? 5 : 4); S.setLink("g-d", "on"); await S.flow("g-d"); S.setNode("guacd", "active");
     const l = vendor ? "d-r" : "d-p"; S.setLink(l, "on"); await S.flow(l); S.setNode(vendor ? "rds" : "prod", "done");
@@ -170,7 +173,7 @@ function kernelac(S, ui, fr) {
   const rem = [];
   for (let i = 0; i < 10; i++) {
     const ang = Math.PI * (0.62 + i * 0.085); const x = -2.4 + Math.cos(ang) * 4.6 * 1.25, z = -Math.sin(ang) * 3.8;
-    const id = `r${i}`; rem.push(id); S.node(id, { pos: [x, 0, z], size: [0.55, 0.42, 0.55] });
+    const id = `r${i}`; rem.push(id); S.node(id, { pos: [x, 0, z], size: [0.55, 0.42, 0.55] }); S.mast(id);
     S.link(`l-${id}`, id, "m", { dashed: true, radius: 0.025 });
   }
   S.node("rlabel", { pos: [-6.6, 0, -3.6], size: [0.01, 0.01, 0.01], label: L.remote, sub: L.rSub, labelWidth: 1.9 });
@@ -181,7 +184,7 @@ function kernelac(S, ui, fr) {
     rem.forEach((id, i) => S.packet([`l-${id}`], { loop: true, speed: 0.9 + (i % 4) * 0.2 })); };
   const set = async (c) => {
     cut = c; btn.textContent = c ? L.fix : L.cut; btn.setAttribute("aria-pressed", String(c));
-    if (c) { S.setLink("fib", "cut"); S.stopPackets(); ui.status(L.sCut); await S.wait(900); S.setLink("g4", "active"); }
+    if (c) { S.setLink("fib", "cut"); S.burst("fib", 0.5); S.stopPackets(); ui.status(L.sCut); await S.wait(900); S.setLink("g4", "active"); }
     else { S.setLink("fib", "idle"); S.setLink("g4", "off"); ui.status(L.sOk); }
     flows(); S.start();
   };
@@ -207,9 +210,9 @@ function observabilite(S, ui, fr) {
   S.node("prom", { pos: [-1, 0, -0.7], size: [1.2, 0.7, 0.9], core: true, label: "Prometheus", sub: L.prom });
   S.node("alloy", { pos: [-1.6, 0, 2.2], size: [1.1, 0.5, 0.7], label: "Grafana Alloy", sub: L.alloy, labelWidth: 1.7 });
   S.node("loki", { pos: [0.9, 0, 2.2], size: [1.1, 0.7, 0.9], core: true, label: "Loki" });
-  S.node("graf", { pos: [2.6, 0, 0.4], size: [1.3, 0.9, 1], core: true, label: "Grafana", sub: L.graf });
+  S.node("graf", { pos: [2.6, 0, 0.4], size: [1.3, 0.9, 1], core: true, label: "Grafana", sub: L.graf, labelLift: 0.78 }); S.chart("graf");
   S.node("cf", { pos: [5.9, 0, 0.4], size: [1.2, 0.6, 0.8], label: "Cloudflare", sub: L.cf, labelWidth: 1.7 });
-  S.node("admin", { pos: [8.3, 0, 0.4], size: [0.8, 0.7, 0.6], label: L.admin });
+  S.node("admin", { pos: [8.3, 0, 0.4], shape: "person", label: L.admin });
   S.link("ne-p", "ne", "prom", { via: [[-2.6, 0, -1.6], [-2.6, 0, -0.7]] }); S.link("ca-p", "ca", "prom", { via: [[-2.6, 0, 0.3], [-2.6, 0, -0.7]] });
   S.link("lg-a", "logs", "alloy"); S.link("a-l", "alloy", "loki"); S.link("p-g", "prom", "graf", { via: [[0.9, 0, -0.7], [0.9, 0, 0.4]] }); S.link("l-g", "loki", "graf", { via: [[2.6, 0, 2.2]] });
   S.link("cf-g", "cf", "graf", { dashed: true }); S.link("ad-cf", "admin", "cf", { dashed: true });
@@ -240,19 +243,19 @@ function bako(S, ui, fr) {
     d: ["GitHub Actions: lint…", "GitHub Actions: types…", "GitHub Actions: tests…", "GitHub Actions: build…", "All green: deployment over SSH to the VPS.", "On the VPS: database migrations, then build.", "bako.service restarts: the new version is live."],
     idle: "Two paths to follow: a visitor's request, or the deployment of a change." };
   S.zone({ pos: [1.3, 0, 0.3], size: [7.6, 1.5, 5.2], label: L.vps, labelWidth: 2.6, labelAt: [-1.6, -2.6] });
-  S.node("vis", { pos: [-6.4, 0, -1.4], size: [0.9, 0.7, 0.6], label: L.vis, sub: L.visSub });
+  S.node("vis", { pos: [-6.4, 0, -1.4], shape: "person", label: L.vis, sub: L.visSub });
   S.node("cf", { pos: [-4, 0, -1.4], size: [1.1, 0.5, 0.8], label: "Cloudflare", sub: L.cfSub });
   S.node("ng", { pos: [-1.2, 0, -1.4], size: [1, 0.5, 0.8], label: "Nginx", sub: L.ngSub });
-  S.node("next", { pos: [1.3, 0, -1.4], size: [1.2, 0.8, 0.9], core: true, label: "Next.js", sub: L.nextSub });
+  S.node("next", { pos: [1.3, 0, -1.4], size: [1.2, 0.8, 0.9], core: true, label: "Next.js", sub: L.nextSub }); S.spinner("next");
   S.node("pg", { pos: [3.8, 0, -1.4], size: [1.1, 0.7, 0.9], label: "PostgreSQL", sub: L.pgSub, labelWidth: 1.6 });
-  S.node("ga", { pos: [-4, 0, 2], size: [1.3, 0.6, 0.9], label: "GitHub Actions", sub: L.gaSub, labelWidth: 1.8 });
+  S.node("ga", { pos: [-4, 0, 2], size: [1.3, 0.6, 0.9], label: "GitHub Actions", sub: L.gaSub, labelWidth: 1.8, labelLift: 0.1 }); S.lamps("ga", 4);
   S.node("dep", { pos: [-1.2, 0, 2], size: [1.1, 0.5, 0.8], label: L.dep, sub: L.depSub, labelWidth: 1.6 });
   S.node("tim", { pos: [3.8, 0, 2], size: [1, 0.4, 0.7], label: L.timer, sub: L.timerSub, labelWidth: 1.7 });
   S.node("api", { pos: [7, 0, 2], size: [1, 0.6, 0.7], label: L.api });
   S.link("v-c", "vis", "cf"); S.link("c-n", "cf", "ng"); S.link("n-x", "ng", "next"); S.link("x-p", "next", "pg");
   S.link("g-d", "ga", "dep", { label: "SSH" }); S.link("d-x", "dep", "next", { via: [[-1.2, 0, 0.4], [1.3, 0, 0.4]] });
   S.link("t-p", "tim", "pg"); S.link("a-t", "api", "tim", { dashed: true });
-  const reset = () => { ["vis", "cf", "ng", "next", "pg", "ga", "dep"].forEach((n) => S.setNode(n, "idle")); S.relabel("ga", "GitHub Actions", L.gaSub); S.relabel("next", "Next.js", L.nextSub);
+  const reset = () => { ["vis", "cf", "ng", "next", "pg", "ga", "dep"].forEach((n) => S.setNode(n, "idle")); [0, 1, 2, 3].forEach((i) => S.lamp("ga", i, "idle")); S.spin("next", false); S.relabel("ga", "GitHub Actions", L.gaSub); S.relabel("next", "Next.js", L.nextSub);
     S.stopPackets(); S.packet(["a-t", "t-p"], { loop: true, speed: 0.9, color: 0x5db7d2 }); ui.status(L.idle); };
   let busy = false;
   const req = async () => { if (busy) return; busy = true; reset(); const seq = [["v-c", "cf"], ["c-n", "ng"], ["n-x", "next"], ["x-p", "pg"]];
@@ -260,11 +263,11 @@ function bako(S, ui, fr) {
     for (const [i, [l, n]] of seq.entries()) { ui.status(L.r[i]); await S.flow(l); S.setNode(n, "active"); await S.wait(350); }
     await S.flow([{ id: "x-p", rev: true }, { id: "n-x", rev: true }, { id: "c-n", rev: true }, { id: "v-c", rev: true }], { speed: 4 }); S.setNode("vis", "done"); busy = false; };
   const dep = async () => { if (busy) return; busy = true; reset(); S.setNode("ga", "active");
-    for (const [i, k] of ["lint", "types", "tests", "build"].entries()) { ui.status(L.d[i]); S.relabel("ga", "GitHub Actions", k); await S.wait(800); }
+    for (const [i, k] of ["lint", "types", "tests", "build"].entries()) { ui.status(L.d[i]); S.relabel("ga", "GitHub Actions", k); S.lamp("ga", i, "run"); await S.wait(800); S.lamp("ga", i, "ok"); }
     S.setNode("ga", "done"); S.relabel("ga", "GitHub Actions", "✓"); ui.status(L.d[4]); S.setLink("g-d", "on"); await S.flow("g-d");
     ui.status(L.d[5]); S.setNode("dep", "active"); await S.wait(1300); S.setNode("dep", "done");
-    ui.status(L.d[6]); S.setLink("d-x", "on"); await S.flow("d-x"); S.setNode("next", "warn"); S.relabel("next", "Next.js", L.restart); await S.wait(1000);
-    S.setNode("next", "active"); S.relabel("next", "Next.js", L.nextSub); busy = false; };
+    ui.status(L.d[6]); S.setLink("d-x", "on"); await S.flow("d-x"); S.setNode("next", "warn"); S.spin("next", true); S.relabel("next", "Next.js", L.restart); await S.wait(1400);
+    S.spin("next", false); S.setNode("next", "active"); S.relabel("next", "Next.js", L.nextSub); busy = false; };
   ui.button(L.bReq, req, true); ui.button(L.bDep, dep);
   return reset;
 }
