@@ -948,3 +948,6 @@ details.more.past { margin-top: 8px; }
 @media (min-width: 900px) {
   .tour-stage-wrap { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 6%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 6%, #000 90%, transparent); mask-composite: intersect; }
 }
+/* Baie 3D affichée : texte du haut de page centré verticalement face à la colonne de droite */
+@media (min-width: 900px) { .hero:has(.rack3d.ready) { align-items: center; } .rack3d.ready .rack3d-stage { height: 300px; } }
+@media print { .rack3d, .tour-stage-wrap, .rack-scene { display: none !important; } .tour-step { min-height: 0; } }

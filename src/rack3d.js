@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Mesh, BoxGeometry,
   PlaneGeometry, MeshStandardMaterial, ShadowMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2,
-  PCFSoftShadowMap, Color, InstancedMesh, Object3D,
+  PCFShadowMap, Color, InstancedMesh, Object3D,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
@@ -45,7 +45,7 @@ const FACES = {
 export function mountRack(host, units, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const canvas = renderer.domElement; canvas.className = "rack3d-canvas";
   canvas.setAttribute("aria-hidden", "true");
   host.prepend(canvas);
@@ -120,7 +120,12 @@ export function mountRack(host, units, opts = {}) {
   controls.addEventListener("start", () => { controls.autoRotate = false; dragging = true; host.classList.add("touched"); });
   controls.addEventListener("end", () => { dragging = false; });
   // Visite : sur écran tactile, la baie ne capte pas le doigt pour laisser défiler la page
-  if (opts.tour && matchMedia("(pointer: coarse)").matches) { controls.enabled = false; canvas.style.touchAction = "pan-y"; }
+  // Accueil : rotation horizontale au doigt, le glissement vertical fait défiler la page
+  if (matchMedia("(pointer: coarse)").matches) {
+    canvas.style.touchAction = "pan-y";
+    if (opts.tour) controls.enabled = false;
+    else { controls.minPolarAngle = controls.maxPolarAngle = Math.acos((camera.position.y - controls.target.y) / camera.position.distanceTo(controls.target)); }
+  }
 
   // Cadrage d'un ou plusieurs équipements (visite guidée)
   let focusSet = null; let tween = false;
